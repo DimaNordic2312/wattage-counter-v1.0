@@ -1,0 +1,35 @@
+#include <TM1637Display.h>
+
+TM1637Display display(3, 2);
+
+void setup() {
+  display.setBrightness(7);
+  display.clear();
+}
+
+void loop() {
+  long sumSquare = 0;
+  int samples = 1000; 
+
+  for (int i = 0; i < samples; i++) {
+    // Твой проверенный ноль
+    long val = analogRead(A0) - 496; 
+    sumSquare += val * val; 
+  }
+
+  // Находим среднее квадратичное (RMS)
+  double rms = sqrt(sumSquare / (double)samples);
+
+  // КАЛИБРОВКА:
+  // Раз у тебя 300 Ватт дают примерно 21-22 единицы RMS (корень из квадратов),
+  // нам нужен множитель около 14.
+  int watts = (int)(rms * 14.1);
+
+  // Убираем мелкие помехи (чтобы вхолостую был "0")
+  if (watts < 40) watts = 0;
+
+  // Выводим на экран
+  display.showNumberDec(watts);
+
+  delay(300); 
+}
